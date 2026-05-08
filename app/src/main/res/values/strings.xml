@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Loja Plus Multi</string>
+    <string name="search_product">Buscar produto, código, categoria…</string>
+    <string name="search_customer">Buscar por nome, telefone, CPF…</string>
+    <string name="low_stock_alert">%d produto(s) com estoque baixo</string>
+    <string name="cart_empty">O carrinho está vazio!</string>
+    <string name="sale_finalized">Venda finalizada com sucesso!</string>
+    <string name="confirm_delete">Confirmar exclusão</string>
+    <string name="confirm_delete_product">Deseja excluir o produto "%s"? Esta ação não pode ser desfeita.</string>
+    <string name="confirm_delete_customer">Deseja excluir o cliente "%s"? Esta ação não pode ser desfeita.</string>
+    <string name="delete">Excluir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="restock_title">Repor Estoque</string>
+    <string name="current_stock">Estoque atual: %d unidades</string>
+    <string name="restock_success">Estoque atualizado com sucesso!</string>
+    <string name="invalid_quantity">Quantidade inválida</string>
+    <string name="invalid_email">E-mail inválido</string>
+    <string name="settings_saved">Configurações salvas!</string>
+    <string name="consumer_final">Consumidor Final</string>
+    <string name="no_products_registered">Nenhum produto cadastrado!</string>
+    <string name="no_customers_registered">Nenhum cliente cadastrado!</string>
+    <string name="price_required">Informe um preço de venda válido</string>
+    <string name="name_required">Nome obrigatório</string>
+    <string name="today_label">Hoje</string>
+    <string name="all_time_label">Total Geral</string>
+    <string name="transactions">%d transações</string>
+    <string name="sales_count">%d vendas</string>
+    <string name="db_info">Banco de dados: versão 2 | Dados armazenados localmente</string>
+</resources>

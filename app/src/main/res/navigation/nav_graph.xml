@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.loja.ui.HomeFragment"
+        android:label="Painel"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/posFragment"
+        android:name="com.example.loja.ui.PosFragment"
+        android:label="PDV"
+        tools:layout="@layout/fragment_pos" />
+
+    <fragment
+        android:id="@+id/productListFragment"
+        android:name="com.example.loja.ui.ProductListFragment"
+        android:label="Produtos"
+        tools:layout="@layout/fragment_product_list">
+        <action
+            android:id="@+id/action_productListFragment_to_addProductFragment"
+            app:destination="@id/addProductFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addProductFragment"
+        android:name="com.example.loja.ui.AddProductFragment"
+        android:label="Novo Produto"
+        tools:layout="@layout/fragment_add_product" />
+
+    <fragment
+        android:id="@+id/scannerFragment"
+        android:name="com.example.loja.ui.ScannerFragment"
+        android:label="Scanner"
+        tools:layout="@layout/fragment_scanner" />
+
+    <fragment
+        android:id="@+id/customerListFragment"
+        android:name="com.example.loja.ui.CustomerListFragment"
+        android:label="Clientes"
+        tools:layout="@layout/fragment_customer_list">
+        <action
+            android:id="@+id/action_customerListFragment_to_addCustomerFragment"
+            app:destination="@id/addCustomerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addCustomerFragment"
+        android:name="com.example.loja.ui.AddCustomerFragment"
+        android:label="Novo Cliente"
+        tools:layout="@layout/fragment_add_customer" />
+
+    <fragment
+        android:id="@+id/salesListFragment"
+        android:name="com.example.loja.ui.SalesListFragment"
+        android:label="Histórico de Vendas"
+        tools:layout="@layout/fragment_sales_list" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.loja.ui.SettingsFragment"
+        android:label="Configurações"
+        tools:layout="@layout/fragment_settings" />
+</navigation>
