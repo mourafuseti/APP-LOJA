@@ -109,7 +109,14 @@ class SettingsFragment : Fragment() {
         setupSecuritySection(prefs)
 
         // ── Sobre ───────────────────────────────────────────────────────────────
-        binding.tvDbInfo.text = "Banco de dados: versão 3 | Dados armazenados localmente"
+        binding.tvDbInfo.text = "Banco de dados: versão 5 | Dados armazenados localmente"
+
+        binding.tvDevWebsite.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.websistemasbr.com")))
+        }
+        binding.tvDevPhone.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+5535999037763")))
+        }
     }
 
     private fun setupSecuritySection(prefs: android.content.SharedPreferences) {

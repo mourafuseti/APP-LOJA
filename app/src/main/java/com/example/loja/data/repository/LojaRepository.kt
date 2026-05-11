@@ -5,6 +5,7 @@ import com.example.loja.data.local.dao.ProductDao
 import com.example.loja.data.local.dao.SaleDao
 import com.example.loja.data.model.Customer
 import com.example.loja.data.model.Product
+import com.example.loja.data.model.ProductSalesData
 import com.example.loja.data.model.Sale
 import com.example.loja.data.model.SaleItem
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +74,7 @@ class LojaRepository(
                         put("stockQuantity", p.stockQuantity); put("category", p.category)
                         put("barcode", p.barcode ?: JSONObject.NULL)
                         put("observation", p.observation ?: JSONObject.NULL)
+                        put("photoUri", p.photoUri ?: JSONObject.NULL)
                     })
                 }
             })
@@ -136,7 +138,8 @@ class LojaRepository(
                     stockQuantity = j.getInt("stockQuantity"),
                     category = j.optString("category", "Geral"),
                     barcode = j.optString("barcode").takeIf { it.isNotEmpty() && it != "null" },
-                    observation = j.optString("observation").takeIf { it.isNotEmpty() && it != "null" }
+                    observation = j.optString("observation").takeIf { it.isNotEmpty() && it != "null" },
+                    photoUri = j.optString("photoUri").takeIf { it.isNotEmpty() && it != "null" && java.io.File(it).exists() }
                 ))
             }
         }
@@ -208,6 +211,9 @@ class LojaRepository(
     suspend fun closeCashSession(id: Long, closingBalance: Double, notes: String?) =
         cashSessionDao.closeSession(id, System.currentTimeMillis(), closingBalance, notes)
     suspend fun getCompletedSalesFrom(from: Long) = saleDao.getCompletedSalesFrom(from)
+    suspend fun getSalesForCustomer(customerId: Long) = saleDao.getSalesForCustomer(customerId)
+    suspend fun getBestSellingProducts(from: Long, to: Long): List<ProductSalesData> =
+        saleDao.getBestSellingProducts(from, to)
 
     suspend fun completeSale(sale: Sale, items: List<SaleItem>) {
         val saleId = saleDao.insertSale(sale)

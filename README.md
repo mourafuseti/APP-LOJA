@@ -1,84 +1,98 @@
-# Loja Plus Multi — PDV Android
+﻿# Loja Plus Multi — PDV Android
 
-Sistema completo de Ponto de Venda (PDV) para pequenos comércios, desenvolvido nativamente para Android.
+Sistema completo de Ponto de Venda (PDV) para gestão de pequenas lojas, desenvolvido em Kotlin para Android.
+
+---
 
 ## Funcionalidades
 
-### PDV / Vendas
-- Carrinho de compras com controle de quantidade
-- Busca de produto por nome ou código de barras
-- Scanner de código de barras via câmera (CameraX + ML Kit)
-- Seleção de cliente opcional
-- **Desconto por valor fixo (R$) ou percentual (%)**
-- **Múltiplas formas de pagamento na mesma venda**
-- Calculadora de troco automática
-- Gorjeta configurável (5%, 10%, 15% ou personalizado)
-- Cupom não fiscal com impressão e compartilhamento
-
-### Controle de Caixa
-- **Abertura de caixa com fundo inicial**
-- Acompanhamento de vendas em tempo real por forma de pagamento
-- **Fechamento com relatório de diferença de caixa**
-- Histórico de sessões
-
-### Relatórios
-- Histórico completo de vendas
-- Filtros: Hoje, Ontem, 7 dias, data específica
-- Reabertura de qualquer cupom para visualização, impressão e compartilhamento
-- **Cancelamento de venda com restauração de estoque**
-- Impressão do relatório do período (HTML + PrintManager)
+### PDV / Caixa
+- Venda com carrinho: adicione produtos por busca ou leitura de código de barras
+- Desconto por item e desconto geral na venda
+- Associação de cliente à venda
+- Formas de pagamento: dinheiro, cartão de débito, cartão de crédito e PIX
+- Cálculo de troco automático
+- Cupom de venda com resumo detalhado
+- Abertura e fechamento de caixa com registro de saldo
 
 ### Produtos
-- Cadastro completo com nome, preço, custo, estoque, categoria e código de barras
-- Alerta de estoque baixo configurável
-- Reposição de estoque
+- Cadastro completo: nome, categoria, código de barras, preço de venda, custo e observação
+- **Foto do produto** — câmera ou galeria
+- Leitor de código de barras integrado (CameraX + ML Kit)
+- Alerta de estoque baixo (badge "BAIXO" na lista)
+- Reposição de estoque direto pelo cadastro
+- Busca em tempo real por nome, código ou categoria
 
 ### Clientes
-- Cadastro com nome, telefone, e-mail, CPF, endereço
-- Busca rápida por qualquer campo
+- Cadastro com nome, telefone, e-mail e endereço
+- Busca em tempo real
+- Histórico de compras por cliente
+
+### Vendas
+- Lista de todas as vendas com status (concluída / cancelada)
+- Resumo do dia: total de vendas e valor faturado
+- Cancelamento de venda com reposição de estoque automática
+
+### Relatórios
+- Produtos mais vendidos (quantidade e receita por período)
+- Total do dia e total acumulado no Home
 
 ### Configurações
-- Logo e nome da loja (aparece nos cupons)
-- Modo escuro (Dark Mode)
-- **Proteção com login e senha (SHA-256)**
-- **Pergunta secreta para recuperação de senha**
-- **Senha mestra de emergência**
-- Backup/restauração em JSON via WhatsApp, Drive ou qualquer app
-- Alerta de estoque baixo ajustável
+- Perfil da loja: nome, telefone, endereço e logo
+- Tema escuro
+- Limite de alerta de estoque configurável
+- Backup e restauração completa (JSON) — compartilhável via WhatsApp, Drive ou e-mail
+- Proteção por senha com pergunta secreta para recuperação
+
+---
 
 ## Stack Técnica
 
 | Camada | Tecnologia |
 |---|---|
-| Linguagem | Kotlin |
-| Arquitetura | MVVM + Repository |
-| Banco de dados | Room (SQLite) |
-| Navegação | Navigation Component 2.8.x |
-| UI | Material Design 3 |
-| Scanner | CameraX 1.4.1 + ML Kit Barcode 17.3.0 |
-| Impressão | WebView + Android PrintManager |
-| Backup | JSON nativo (`org.json`) |
-| Segurança | SHA-256 (java.security.MessageDigest) |
-
-## Requisitos
-
-- Android 8.0+ (API 26)
-- Câmera (opcional — para scanner de código de barras)
-- Impressora Bluetooth/Wi-Fi compatível com Android Print
-
-## Configuração
-
-1. Clone o repositório
-2. Abra no Android Studio
-3. Sincronize o Gradle
-4. Execute no dispositivo ou emulador (API 26+)
-
-> **Nota:** O arquivo `local.properties` não é incluído no repositório. O Android Studio cria automaticamente com o caminho do SDK.
-
-## Versão
-
-`v1.0` — Banco de dados versão 4
+| Linguagem | Kotlin 2.0.21 |
+| UI | Fragments + Navigation Component + Material 3 |
+| Arquitetura | MVVM (ViewModel + StateFlow + LiveData) |
+| Banco de dados | Room 2.6.1 (SQLite local) |
+| Câmera / Barcode | CameraX + ML Kit Barcode Scanning |
+| Build | Gradle + KSP |
+| Min SDK | 26 (Android 8.0) |
+| Target SDK | 35 (Android 15) |
 
 ---
 
-Desenvolvido com Android Studio · Kotlin · Material Design 3
+## Como compilar
+
+```bash
+git clone https://github.com/mourafuseti/APP-LOJA.git
+cd APP-LOJA
+./gradlew assembleDebug
+```
+
+O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Banco de Dados
+
+O banco Room e 100% local — nenhum dado e enviado para servidores externos. Versao atual: 5.
+
+| Migracao | Alteracao |
+|---|---|
+| 1 → 2 | Campos extras em produtos |
+| 2 → 3 | Tabela cash_sessions (controle de caixa) |
+| 3 → 4 | Campos de seguranca / login |
+| 4 → 5 | Coluna photoUri em produtos |
+
+---
+
+## Desenvolvido por
+
+**websistemasbr.com** — Empresa de solucoes web e aplicativos  
+Telefone: (35) 99903-7763
+
+---
+
+## Licenca
+
+Uso privado. Todos os direitos reservados.

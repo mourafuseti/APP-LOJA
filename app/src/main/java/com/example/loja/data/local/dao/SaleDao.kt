@@ -1,6 +1,7 @@
 package com.example.loja.data.local.dao
 
 import androidx.room.*
+import com.example.loja.data.model.ProductSalesData
 import com.example.loja.data.model.Sale
 import com.example.loja.data.model.SaleItem
 import kotlinx.coroutines.flow.Flow
@@ -61,4 +62,21 @@ interface SaleDao {
 
     @Query("SELECT * FROM sales WHERE status = 'COMPLETED' AND date >= :from ORDER BY date DESC")
     suspend fun getCompletedSalesFrom(from: Long): List<Sale>
+
+    @Query("SELECT * FROM sales WHERE customerId = :customerId ORDER BY date DESC")
+    suspend fun getSalesForCustomer(customerId: Long): List<Sale>
+
+    @Query("""
+        SELECT si.productId, p.name as productName,
+               CAST(SUM(si.quantity) AS INTEGER) as totalQuantity,
+               SUM(CAST(si.quantity AS REAL) * si.unitPrice) as totalRevenue,
+               COUNT(DISTINCT si.saleId) as salesCount
+        FROM sale_items si
+        INNER JOIN products p ON p.id = si.productId
+        INNER JOIN sales s ON s.id = si.saleId
+        WHERE s.status = 'COMPLETED' AND s.date >= :from AND s.date <= :to
+        GROUP BY si.productId
+        ORDER BY totalQuantity DESC
+    """)
+    suspend fun getBestSellingProducts(from: Long, to: Long): List<ProductSalesData>
 }

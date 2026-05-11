@@ -1,11 +1,15 @@
 package com.example.loja.ui
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
@@ -16,6 +20,7 @@ import com.example.loja.data.model.Product
 import com.example.loja.databinding.FragmentAddProductBinding
 import com.example.loja.viewmodel.MainViewModel
 import com.example.loja.viewmodel.MainViewModelFactory
+import java.io.File
 
 class AddProductFragment : Fragment() {
     private var _binding: FragmentAddProductBinding? = null
@@ -25,6 +30,11 @@ class AddProductFragment : Fragment() {
     private val viewModel: MainViewModel by viewModels {
         MainViewModelFactory((requireActivity().application as LojaApplication).repository)
     }
+
+    private lateinit var takePictureLauncher: ActivityResultLauncher<Uri>
+    private lateinit var pickFromGalleryLauncher: ActivityResultLauncher<String>
+    private var cameraPhotoFile: File? = null
+    private var currentPhotoPath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +47,28 @@ class AddProductFragment : Fragment() {
         setFragmentResultListener("scanner_result") { _, bundle ->
             val barcode = bundle.getString("barcode")
             binding.etProductBarcode.setText(barcode)
+        }
+
+        takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success) {
+                currentPhotoPath = cameraPhotoFile?.absolutePath
+                loadPhoto(currentPhotoPath)
+            } else {
+                cameraPhotoFile?.delete()
+                cameraPhotoFile = null
+            }
+        }
+
+        pickFromGalleryLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let {
+                val destPath = copyToProductImages(it)
+                if (destPath != null) {
+                    currentPhotoPath = destPath
+                    loadPhoto(currentPhotoPath)
+                } else {
+                    Toast.makeText(context, "Erro ao carregar imagem", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
@@ -59,6 +91,70 @@ class AddProductFragment : Fragment() {
         binding.btnRestock.setOnClickListener { showRestockDialog() }
         binding.tilBarcode.setEndIconOnClickListener {
             findNavController().navigate(R.id.scannerFragment)
+        }
+        binding.btnPickPhoto.setOnClickListener { showPhotoOptions() }
+        binding.btnRemovePhoto.setOnClickListener { removePhoto() }
+    }
+
+    private fun showPhotoOptions() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Foto do Produto")
+            .setItems(arrayOf("Câmera", "Galeria")) { _, which ->
+                if (which == 0) launchCamera() else pickFromGalleryLauncher.launch("image/*")
+            }
+            .show()
+    }
+
+    private fun launchCamera() {
+        val photoFile = createProductImageFile()
+        cameraPhotoFile = photoFile
+        val uri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.provider",
+            photoFile
+        )
+        takePictureLauncher.launch(uri)
+    }
+
+    private fun removePhoto() {
+        currentPhotoPath = null
+        loadPhoto(null)
+    }
+
+    private fun createProductImageFile(): File {
+        val imagesDir = File(requireContext().filesDir, "product_images")
+        imagesDir.mkdirs()
+        return File(imagesDir, "product_${System.currentTimeMillis()}.jpg")
+    }
+
+    private fun copyToProductImages(uri: Uri): String? {
+        return try {
+            val imagesDir = File(requireContext().filesDir, "product_images")
+            imagesDir.mkdirs()
+            val destFile = File(imagesDir, "product_${System.currentTimeMillis()}.jpg")
+            requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                destFile.outputStream().use { output -> input.copyTo(output) }
+            }
+            destFile.absolutePath
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun loadPhoto(path: String?) {
+        if (path != null && File(path).exists()) {
+            binding.imgProduct.setPadding(0, 0, 0, 0)
+            binding.imgProduct.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            binding.imgProduct.setImageURI(Uri.fromFile(File(path)))
+            binding.btnRemovePhoto.visibility = View.VISIBLE
+            binding.btnPickPhoto.text = "Trocar Foto"
+        } else {
+            val pad = (24 * resources.displayMetrics.density).toInt()
+            binding.imgProduct.setPadding(pad, pad, pad, pad)
+            binding.imgProduct.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            binding.imgProduct.setImageResource(R.drawable.ic_products)
+            binding.btnRemovePhoto.visibility = View.GONE
+            binding.btnPickPhoto.text = "Adicionar Foto"
         }
     }
 
@@ -115,6 +211,8 @@ class AddProductFragment : Fragment() {
         binding.etProductStock.setText(product.stockQuantity.toString())
         binding.etProductObservation.setText(product.observation)
         binding.btnSaveProduct.text = "ATUALIZAR PRODUTO"
+        currentPhotoPath = product.photoUri
+        loadPhoto(currentPhotoPath)
     }
 
     private fun saveProduct() {
@@ -133,6 +231,11 @@ class AddProductFragment : Fragment() {
         val costPrice = binding.etProductCostPrice.text.toString().toDoubleOrNull() ?: 0.0
         val stock = binding.etProductStock.text.toString().toIntOrNull() ?: 0
 
+        val oldPhotoUri = productToEdit?.photoUri
+        if (oldPhotoUri != null && oldPhotoUri != currentPhotoPath) {
+            File(oldPhotoUri).delete()
+        }
+
         val product = Product(
             id = productToEdit?.id ?: 0,
             name = name,
@@ -142,7 +245,8 @@ class AddProductFragment : Fragment() {
             stockQuantity = stock,
             category = binding.etProductCategory.text.toString().trim().ifBlank { "Geral" },
             barcode = binding.etProductBarcode.text.toString().trim().ifBlank { null },
-            observation = binding.etProductObservation.text.toString().trim().ifBlank { null }
+            observation = binding.etProductObservation.text.toString().trim().ifBlank { null },
+            photoUri = currentPhotoPath
         )
 
         if (productToEdit == null) {

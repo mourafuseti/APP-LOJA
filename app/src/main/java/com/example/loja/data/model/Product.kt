@@ -16,5 +16,6 @@ data class Product(
     val stockQuantity: Int,
     val category: String = "Geral",
     val barcode: String? = null,
-    val observation: String? = null
+    val observation: String? = null,
+    val photoUri: String? = null
 ) : Parcelable

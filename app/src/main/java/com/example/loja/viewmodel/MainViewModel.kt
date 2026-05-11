@@ -2,6 +2,7 @@ package com.example.loja.viewmodel
 
 import androidx.lifecycle.*
 import com.example.loja.data.model.*
+import com.example.loja.data.model.ProductSalesData
 import com.example.loja.data.repository.LojaRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -222,6 +223,12 @@ class MainViewModel(private val repository: LojaRepository) : ViewModel() {
     fun insertCustomer(customer: Customer) = viewModelScope.launch { repository.insertCustomer(customer) }
     fun updateCustomer(customer: Customer) = viewModelScope.launch { repository.updateCustomer(customer) }
     fun deleteCustomer(customer: Customer) = viewModelScope.launch { repository.deleteCustomer(customer) }
+
+    fun getCustomerSalesHistory(customerId: Long, onResult: (List<Sale>) -> Unit) =
+        viewModelScope.launch { onResult(repository.getSalesForCustomer(customerId)) }
+
+    fun getBestSelling(from: Long, to: Long, onResult: (List<ProductSalesData>) -> Unit) =
+        viewModelScope.launch { onResult(repository.getBestSellingProducts(from, to)) }
 }
 
 class MainViewModelFactory(private val repository: LojaRepository) : ViewModelProvider.Factory {
